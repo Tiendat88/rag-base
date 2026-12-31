@@ -36,7 +36,7 @@ def cmd_init(_: argparse.Namespace) -> int:
 def cmd_sync(a: argparse.Namespace) -> int:
     from ragbase import sync
 
-    run = sync.reindex if a.command == "reindex" else lambda on_file: sync.run(a.force, on_file)
+    run = sync.reindex if a.command == "reindex" else lambda on_file: sync.run(a.force, on_file, a.retry)
     return _report(run(on_file=lambda path, note: print(f"  {path}: {note}", flush=True)))
 
 
@@ -237,6 +237,16 @@ def cmd_doctor(_: argparse.Namespace) -> int:
         else "no Claude credentials: `ragbase ask` and /api/ask are off; search and MCP work"
     )
     print(f"ok    answers: {key}")
+    on = [
+        f"{n.upper()}={v}" for n in ("query_help", "check_search", "graph", "vision") if (v := getattr(s, n)) != "off"
+    ]
+    if on and not llm.ready():
+        bad += 1
+        print(
+            f"FAIL  techniques: {', '.join(on)} without Claude credentials do nothing\n      → sign in, or switch them off"
+        )
+    elif on:
+        print(f"ok    techniques: {', '.join(on)}")
     return 1 if bad else 0
 
 
@@ -251,9 +261,9 @@ def main() -> None:
 
     add("init", cmd_init, "create or update the database tables")
     add("doctor", cmd_doctor, "check every part and say how to fix what is wrong")
-    add("sync", cmd_sync, "one pass: make the store match the source").add_argument(
-        "--force", action="store_true", help="go past the brakes"
-    )
+    q = add("sync", cmd_sync, "one pass: make the store match the source")
+    q.add_argument("--force", action="store_true", help="go past the brakes")
+    q.add_argument("--retry", action="store_true", help="also try files again that could not be read before")
     add("reindex", cmd_sync, "empty the store and load everything, after changing the embedding model")
     add("watch", cmd_watch, "sync for ever, every SYNC_EVERY_SECONDS")
     add("status", cmd_status, "what is loaded, what is not, and why")

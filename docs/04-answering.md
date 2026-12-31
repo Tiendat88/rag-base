@@ -13,7 +13,7 @@
 4. **Attach links in code.** The model writes `[D2 page 4]`; the program turns it into a link. A model that writes links
    itself will sooner or later write a wrong one.
 
-## The five tools
+## The tools
 
 | Tool | For |
 | --- | --- |
@@ -22,6 +22,7 @@
 | `query_table` | count, filter, group and add up over **every** row |
 | `find_files` | the file itself, by name, folder and summary |
 | `browse` | what is in a folder |
+| `related` | connections between names across documents; only with [`GRAPH=on`](10-techniques.md#graph-rag) |
 
 **Counting.** A model that has seen 20 of 400 rows will still tell you how many orders are late. With `query_table` it only
 chooses tab, column and condition. The code counts and says over how many rows. If a condition matches nothing, the tool

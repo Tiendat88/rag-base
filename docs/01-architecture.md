@@ -12,7 +12,7 @@ flowchart TB
   ST --> DB[(Postgres + pgvector)]
   DB --> SE
   subgraph S[Server: ragbase serve, or ragbase mcp on your machine]
-    SE[search with permissions] --> T[five read-only tools]
+    SE[search with permissions] --> T[read-only tools]
     T --> AG[agent + verify]
     T --> MC[MCP]
   end

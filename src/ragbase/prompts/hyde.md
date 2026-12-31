@@ -1,0 +1,1 @@
+Write the passage of an internal document that would answer the question: three to five sentences, in the tone and with the words such a document would use, in the language of the question. It is used only to find similar real passages, and nobody reads it. So do not hedge or explain; where you would need a specific number or name, leave it out.

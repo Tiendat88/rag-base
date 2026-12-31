@@ -15,7 +15,9 @@ from concurrent.futures import ThreadPoolExecutor
 from dataclasses import dataclass, field
 from typing import Any
 
-from ragbase import access, db, embed, llm, mask, parse, sources, store
+import anthropic
+
+from ragbase import access, db, embed, graph, llm, mask, parse, sources, store, vision
 from ragbase.config import settings
 
 log = logging.getLogger(__name__)
@@ -40,6 +42,7 @@ class Report:
     updated: int = 0
     removed: int = 0
     skipped: int = 0
+    graphed: int = 0
     left_out: dict[str, int] = field(default_factory=dict)  # file types without a parser
     problems: list[str] = field(default_factory=list)
     seconds: float = 0.0
@@ -79,7 +82,7 @@ def check_model() -> str:
 
 
 def load_one(source: sources.Source, file: sources.File, doc: store.Doc) -> int:
-    sections = parse.parse(file.parse_as or file.path.rsplit(" / ", 1)[-1], source.read(file))
+    sections = vision.read(file.parse_as or file.path.rsplit(" / ", 1)[-1], source.read(file))
     for s in sections:  # before anything is stored or sent out
         s.text, s.header, s.title = mask.hide(s.text, s.header), mask.hide_text(s.header), mask.hide_text(s.title)
     doc.card = _card(doc, sections)
@@ -98,20 +101,21 @@ def _card(doc: store.Doc, sections: list[parse.Section]) -> str:
     return " · ".join(first[:3])[:300]
 
 
-def run(force: bool = False, on_file: Any = None) -> Report:
-    """One pass. `force`: go past the two brakes on numbers, after a person has looked."""
+def run(force: bool = False, on_file: Any = None, retry: bool = False) -> Report:
+    """One pass. `force`: go past the two brakes on numbers, after a person has looked. `retry`: also try the files again
+    that could not be read before, for example after switching VISION on."""
     with db.pool().connection() as lock:
         row: Any = lock.execute("select pg_try_advisory_lock(hashtext(%s)) ok", (LOCK,)).fetchone()
         lock.commit()
         if not row or not row["ok"]:
             return Report(problems=["Another pass is running."])
         try:
-            return _run(force, on_file)
+            return _run(force, on_file, retry)
         finally:
             lock.execute("select pg_advisory_unlock(hashtext(%s))", (LOCK,))
 
 
-def _run(force: bool, on_file: Any) -> Report:
+def _run(force: bool, on_file: Any, retry: bool) -> Report:
     start, s, res = time.monotonic(), settings(), Report()
     if problem := check_model():
         res.problems.append(problem)
@@ -125,7 +129,10 @@ def _run(force: bool, on_file: Any) -> Report:
         return _save(res, start)
     access.save_members(members)
 
-    readable = {f.id: f for f in files if parse.supported(f.parse_as or f.path)}
+    called = {f.id: f.parse_as or f.path for f in files}
+    readable = {
+        f.id: f for f in files if parse.supported(called[f.id]) or (vision.enabled() and vision.is_image(called[f.id]))
+    }
     res.files = len(readable)
     res.left_out = dict(Counter("." + f.path.rsplit(".", 1)[-1].lower() for f in files if f.id not in readable))
     docs = []
@@ -137,7 +144,7 @@ def _run(force: bool, on_file: Any) -> Report:
         )
 
     have = store.known(source.name)
-    p = plan(docs, have, store.skipped())
+    p = plan(docs, have, {} if retry else store.skipped())
     store.update(p.update)
     res.updated = len(p.update)
 
@@ -163,7 +170,7 @@ def _run(force: bool, on_file: Any) -> Report:
                 res.loaded += 1
                 res.vectors += made
             note = f"{made} vectors"
-        except embed.ProviderError as e:  # the service, not the file: try again next pass
+        except (embed.ProviderError, anthropic.APIError) as e:  # the service, not the file: try again next pass
             res.problems.append(f"{d.path}: {e}")
             note = str(e)
         except Exception as e:
@@ -182,6 +189,7 @@ def _run(force: bool, on_file: Any) -> Report:
         res.problems.append(f"Still in the store from an earlier source: {names}. `ragbase forget NAME` removes them.")
     if res.loaded or res.removed:
         store.count_terms()
+    res.graphed = graph.build(on_file)
     return _save(res, start)
 
 

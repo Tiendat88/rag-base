@@ -13,7 +13,7 @@ from typing import Any
 from ragbase import db, llm, search, verify
 from ragbase.access import Viewer
 from ragbase.config import settings
-from ragbase.tools import SPECS, Notebook, Source
+from ragbase.tools import Notebook, Source, specs
 
 log = logging.getLogger(__name__)
 
@@ -21,8 +21,6 @@ ROUNDS = 8  # tool rounds before it has to answer with what it has
 OPEN_DOCS = 3  # documents opened around the best passage before Claude sees anything
 OPEN_CHARS = 6000
 HISTORY = 6  # earlier messages passed along
-
-TOOLS = [{**t, "eager_input_streaming": True} for t in SPECS]
 
 
 class Failed(RuntimeError):
@@ -63,6 +61,28 @@ def prefetch(book: Notebook, query: str) -> str:
     return text
 
 
+def correct(book: Notebook, question: str, material: str, on: Events) -> str:
+    """Corrective RAG: judge the first search and repair it before anything is answered. → what to add to the material."""
+    try:
+        verdict = llm.judge(question, material)
+    except Exception as e:  # the check is a help; without it the agent can still search again by itself
+        log.warning("search not checked: %s", e)
+        return ""
+    if not verdict or verdict.enough:
+        return ""
+    out = []
+    for q in [x.strip() for x in verdict.queries if x.strip()][:3]:
+        on.step(f"Searching again: {q[:80]}")
+        out.append(f"Second search, “{q}”:\n{book.search(q, 5)}")
+    if wrong := [k for k in verdict.irrelevant if k in book.sources]:
+        out.append(f"A check found these unrelated to the question: {', '.join(wrong)}. Use them only if you disagree.")
+    if not out:
+        return ""
+    text = "\n---\n".join(out)
+    book.read.append(text)
+    return f"\n---\n{text}"
+
+
 def _label(name: str, args: dict[str, Any], book: Notebook) -> str:
     about = str(args.get("query") or args.get("folder") or "")[:80]
     src = book.sources.get(str(args.get("source", "")).strip("[] ").split(" ")[0].upper())
@@ -73,6 +93,7 @@ def _label(name: str, args: dict[str, Any], book: Notebook) -> str:
         "query_table": f"Counting in {title}",
         "find_files": f"Looking for files: {about}",
         "browse": f"Opening folder {about}".strip(),
+        "related": f"Following connections of {str(args.get('name', ''))[:80]}",
     }.get(name, name)
 
 
@@ -83,12 +104,13 @@ def _text(message: Any) -> str:
 def _loop(book: Notebook, messages: list[dict[str, Any]], system: str, on: Events, res: Answer) -> str:
     """Messages are only ever added to, never edited: Claude's thinking blocks are tied to the history before them, and
     the prompt cache is too."""
+    offered = [{**t, "eager_input_streaming": True} for t in specs()]
     for n in range(ROUNDS + 1):
         res.rounds += 1
         may_call = n < ROUNDS
         for attempt in range(3):
             try:
-                message = llm.turn(messages, system, TOOLS, may_call, on.draft, res.usage)
+                message = llm.turn(messages, system, offered, may_call, on.draft, res.usage)
                 break
             except ValueError:  # a tool call that is not JSON
                 on.draft(None)
@@ -146,6 +168,9 @@ def answer(
     # "And for part-time staff?" finds nothing alone: the previous question goes into the search with it
     before = next((m["content"][:300] for m in reversed(past) if m["role"] == "user"), "")
     material = prefetch(book, f"{before} {question}".strip())
+    if settings().check_search == "on":
+        on.step("Checking what was found")
+        material += correct(book, f"{before} {question}".strip(), material, on)
     system = llm.prompt("answer").format(today=date.today().isoformat(), who=viewer.email or "unknown")
     messages: list[dict[str, Any]] = [
         {"role": m["role"], "content": re.sub(r"\[D\d+[^\]]*\]", "", m["content"])} for m in past

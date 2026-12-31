@@ -1,6 +1,6 @@
 ---
 name: add-file-type
-description: Read a new kind of file, such as EPUB, RTF, e-mail, images, scanned PDFs (OCR), audio or video, or improve how an existing type is read. Use when `ragbase status` says "no parser", "needs OCR", or when text or tables from a file come out wrong.
+description: Read a new kind of file, such as EPUB, RTF, e-mail, audio or video, or improve how an existing type is read. Use when `ragbase status` says "no parser", "needs OCR", or when text or tables from a file come out wrong.
 ---
 
 # Add a file type
@@ -33,8 +33,7 @@ PARSERS = {..., ".rst": _rst}
 
 These need a model, so they cost time or money. Ask first, and test five real files before all of them.
 
-- Scans and images: Claude reads PDFs and images directly. Put the call into `llm.py`, ask for the text page by page as
-  it stands, and call it from `_pdf` only for pages without text. A local OCR engine is the free way.
+- Scans and images: `VISION=on`, see the `techniques` skill. A local OCR engine is the free way: replace `llm.look`.
 - Audio and video: transcribe outside into `.vtt` or `.srt`, which are already supported with minutes as sections.
 - **Mind the order:** `sync.load_one` masks after parsing. Sending a scan to a model means sending it unmasked. Tell the
   person, and leave out folders with identity papers.

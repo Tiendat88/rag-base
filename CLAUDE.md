@@ -1,7 +1,7 @@
 # ragbase: guide for Claude
 
 A RAG system meant to be taken over and changed: documents from a folder or Google Drive → Postgres → search with
-permissions → answers with checked sources. About 3,500 lines of Python, no framework in between and no web page: people
+permissions → answers with checked sources. About 4,000 lines of Python, no framework in between and no web page: people
 ask from Claude through MCP, or from their own interface through the API.
 
 The person you work for may not be a programmer. Do the work yourself, run the checks yourself, and explain results in
@@ -22,6 +22,7 @@ plain words, in their language. Ask only for what you cannot find out: which doc
 | Decide who reads what | `permissions` |
 | Better answers | `fix-wrong-answer`, then `measure` |
 | Another search or answer model, lower cost, more speed | `change-models` |
+| HyDE, corrective RAG, graph RAG, multimodal… | `techniques` |
 | A new ability for the assistant | `add-tool` |
 | Ask from Claude Code or Claude Desktop | `use-in-claude` |
 | Put it on a server for a team | `deploy` |
@@ -56,7 +57,9 @@ src/ragbase/
   access.py       permission table, members, Viewer
   search.py       everything that reads the store
   table.py        counts and filters whole tables in code
-  tools.py        the five tools the assistant has, shared by agent and MCP
+  tools.py        the tools the assistant has, shared by agent and MCP
+  graph.py        optional: entities and relations, the tool `related`
+  vision.py       optional: images and scanned pages → text
   llm.py          every call to Claude
   agent.py        search → tool loop → check → links
   verify.py       are the numbers and sources in the answer real?
@@ -82,6 +85,7 @@ Read the page for the part you are about to change; the reasons are there:
 | `docs/07-deploy.md` | a server for a team |
 | `docs/08-design-your-own.md` | from needs to a design |
 | `docs/09-lessons.md` | symptoms, causes, what helps |
+| `docs/10-techniques.md` | HyDE, CRAG, graph, multimodal and others: when, cost, where in the code |
 
 `DESIGN.md`, if it exists, holds what this person has decided. Read it first and keep it current.
 

@@ -82,7 +82,7 @@ def build(http: bool = False) -> MCPServer:
         }
     server = MCPServer("ragbase", instructions=INSTRUCTIONS, **extra)
     read_only = ToolAnnotations(read_only_hint=True, open_world_hint=False)
-    said = {t["name"]: t["description"].replace("source ID", "document_id") for t in tools.SPECS}
+    said = {t["name"]: t["description"].replace("source ID", "document_id") for t in tools.specs()}
 
     @server.tool(description=said["search"], annotations=read_only)
     def search(query: str, limit: int = 8) -> str:
@@ -110,6 +110,12 @@ def build(http: bool = False) -> MCPServer:
     @server.tool(description=said["browse"], annotations=read_only)
     def browse(folder: str = "") -> str:
         return _book().browse(folder)
+
+    if "related" in said:
+
+        @server.tool(description=said["related"], annotations=read_only)
+        def related(name: str, steps: int = 1) -> str:
+            return _book().related(name, steps)
 
     return server
 

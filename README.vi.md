@@ -8,10 +8,12 @@ RAG nghĩa là: trợ lý tra trong tài liệu *của bạn* trước khi trả
 chiều. Phần còn lại mới mất hàng tháng: ai được xem gì, file thay đổi liên tục, bảng phải đếm cho đúng, con số không được
 bịa, sửa xong biết có tốt lên thật không. Repo này đưa sẵn cho bạn phần còn lại đó:
 
-- **Code chạy được:** khoảng 3.500 dòng Python trên Postgres. Không dùng framework RAG, nên bạn và Claude đọc được hết.
+- **Code chạy được:** khoảng 4.000 dòng Python trên Postgres. Không dùng framework RAG, nên bạn và Claude đọc được hết.
 - **Bản thiết kế:** lý do của từng quyết định, và khi nào nên chọn khác đi.
 - **Kinh nghiệm:** hay hỏng ở đâu, trông như thế nào, sửa ra sao.
-- **11 skill:** công thức từng bước để Claude làm theo, từ «mới có ý tưởng» tới chạy trên máy chủ cho cả nhóm.
+- **Các kỹ thuật hay được nhắc tới,** mỗi cái một công tắc: HyDE, multi-query, Corrective RAG, Graph RAG, Multimodal. Nói rõ
+  mỗi cái chữa được gì và tốn gì, để bạn chọn theo nhu cầu chứ không theo tên gọi.
+- **12 skill:** công thức từng bước để Claude làm theo, từ «mới có ý tưởng» tới chạy trên máy chủ cho cả nhóm.
 
 ## Bắt đầu cùng Claude của bạn
 
@@ -86,13 +88,14 @@ Viết bằng tiếng Anh; nhờ Claude «giải thích cho tôi bằng tiếng 
 | [API](docs/06-api.md) · [Triển khai](docs/07-deploy.md) | giao diện và máy chủ |
 | [**Tự thiết kế**](docs/08-design-your-own.md) | từ câu hỏi của bạn ra bản kế hoạch |
 | [**Hay hỏng ở đâu**](docs/09-lessons.md) | triệu chứng, nguyên nhân, cách chữa |
+| [**Các kỹ thuật RAG**](docs/10-techniques.md) | agentic, modular, HyDE, CRAG, graph, multimodal và các loại khác |
 
 ## Tình trạng
 
-Bản 0.1. Đã có test tự động trên Postgres thật: nạp, quyền, che, đếm, vòng trả lời với mô hình giả lập, API và MCP. Đã chạy
+Bản 0.1. Đã có test tự động trên Postgres thật: nạp, quyền, che, đếm, vòng trả lời và từng kỹ thuật tuỳ chọn với mô hình giả lập, API và MCP. Đã chạy
 thử bằng tay: mô hình tìm kiếm trên máy, MCP từ Claude Code, container. **Chưa chạy thử với dịch vụ thật:** `ragbase ask`
-qua Claude API, Voyage và Google Drive. Bạn thử trước thì báo lại giúp.
+và các kỹ thuật tuỳ chọn qua Claude API, Voyage và Google Drive. Bạn thử trước thì báo lại giúp.
 
-Chưa có: OCR, đăng nhập một lần (SSO), OAuth cho connector trên claude.ai, nhiều nguồn cùng lúc.
+Chưa có: đăng nhập một lần (SSO), OAuth cho connector trên claude.ai, nhiều nguồn cùng lúc.
 
 [Đóng góp](CONTRIBUTING.md) · [Bảo mật](SECURITY.md) · Giấy phép Apache 2.0. Công ty Lotus Bikes trong tài liệu mẫu là bịa ra.

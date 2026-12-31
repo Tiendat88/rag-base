@@ -16,8 +16,9 @@ from typing import Any
 
 from pgvector import HalfVector
 
-from ragbase import db, embed, mask
+from ragbase import db, embed, llm, mask
 from ragbase.access import Viewer
+from ragbase.config import settings
 from ragbase.store import embed_text
 from ragbase.words import fold, spellings, terms
 
@@ -174,6 +175,27 @@ def _copies_last(hits: list[Hit]) -> list[Hit]:
     return first + rest
 
 
+def _helped(v: Viewer, query: str) -> list[list[dict[str, Any]]]:
+    """More ranked lists from QUERY_HELP. The question's own two lists always stay: a bad guess can add, not replace."""
+    kind = settings().query_help
+    if kind == "off" or not llm.ready():
+        return []
+    lists: list[list[dict[str, Any]]] = []
+    try:
+        if kind == "hyde":
+            text = llm.imagine(query)
+            if text and (vector := embed.embed_passage(text)):
+                lists.append(_near(v, vector))
+        else:
+            for other in llm.rephrase(query):
+                if vector := embed.embed_query(other):
+                    lists.append(_near(v, vector))
+                lists.append(_matched(v, list(dict.fromkeys(terms(other)))[:60]))
+    except Exception as e:  # help that fails must not cost the search
+        log.warning("search without %s: %s", kind, e)
+    return lists
+
+
 def search(v: Viewer, query: str, limit: int = 10, per_doc: int = 4) -> list[Hit]:
     words = list(dict.fromkeys(terms(query)))[:60]
     with ThreadPoolExecutor(2) as ex:
@@ -182,7 +204,7 @@ def search(v: Viewer, query: str, limit: int = 10, per_doc: int = 4) -> list[Hit
         near = _near(v, vector) if vector else []
         matched = by_words.result()
     pool: dict[int, Hit] = {}
-    for rows in (near, matched):
+    for rows in (near, matched, *_helped(v, query)):
         for rank, r in enumerate(rows):
             h = pool.setdefault(r["id"], _hit(r))
             h.score += 1 / (RRF + rank)

@@ -131,6 +131,19 @@ def embed_query(text: str) -> tuple[float, ...] | None:
         return None
 
 
+def embed_passage(text: str) -> tuple[float, ...] | None:
+    """A text compared as if it were a document, while a person waits. For HyDE."""
+    s = settings()
+    if s.embed_provider != "voyage":
+        return tuple(embed_documents([text])[0])
+    body = {"model": s.embedding, "input": [text], "input_type": "document", "output_dimension": s.embed_dim}
+    try:
+        return tuple(_quick("/embeddings", body)["data"][0]["embedding"])
+    except ProviderError as e:
+        log.warning("no vector for the imagined passage: %s", e)
+        return None
+
+
 def rerank(query: str, texts: list[str]) -> list[float] | None:
     """One score per text, in the order given. None: no reranker, or it is down; the caller keeps its own order."""
     s = settings()

@@ -43,8 +43,10 @@ Patterns do not find everything. Folders with identity papers, payroll or passwo
 | MCP | the passages your Claude asks for | Anthropic, under the person's own plan |
 | Claude credentials | question and passages; beginning of each document for its summary | Anthropic |
 | Voyage | text of every passage, every question | Voyage AI |
+| `GRAPH=on` | beginning of each document | Anthropic |
+| `VISION=on` | images and scanned pages, **not masked** | Anthropic |
 
-All after masking. Read the terms of the providers, and ask whoever is responsible for data protection before you load
+All except images after masking. Read the terms of the providers, and ask whoever is responsible for data protection before you load
 documents about people.
 
 ## Instructions hidden in documents

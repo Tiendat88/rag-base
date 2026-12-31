@@ -45,7 +45,7 @@ these. If nobody can name ten, it is too early to build.
 | **Contracts, legal** | folder rights per client, higher effort | sections by clause in `parse.py`; quotes word by word |
 | **Many tables** | `query_table` | tidy tables; for live data a tool on the database |
 | **Meetings, courses** | `.vtt` files as source | speaker names; link to the minute in the recording |
-| **Technical manuals, scans** | OCR through `add-file-type` | drawings described by a model with vision; part numbers in questions |
+| **Technical manuals, scans** | `VISION=on` | part numbers in questions; the original page shown to the model for drawings |
 | **Source code** | probably not this | Claude Code searches code directly |
 
 ## 5. The order of work
@@ -61,6 +61,6 @@ The usual mistake is to begin with 5 and never get to 4.
 
 ## 6. Leave out at first
 
-A chat window of your own, several agents, a graph of all entities, memory of each person, training a model, automatic
+A chat window of your own, several agents, every [optional technique](10-techniques.md) at once, memory of each person, training a model, automatic
 actions. Each can be right later. None repairs missing documents, and all of them make it harder to see why an answer is
 wrong.

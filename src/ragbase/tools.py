@@ -1,4 +1,4 @@
-"""The five read-only tools, written once and used twice: by our own agent and by the MCP server.
+"""The read-only tools, written once and used twice: by our own agent and by the MCP server.
 
 Each returns text for a model to read. Documents are named by short IDs (D1, D2…) that `Notebook` hands out; real links
 never pass through the model, so it cannot mistype or invent one.
@@ -9,7 +9,7 @@ from __future__ import annotations
 from dataclasses import dataclass
 from typing import Any
 
-from ragbase import search, table
+from ragbase import graph, mask, search, table
 from ragbase.access import Viewer
 from ragbase.search import Hit
 
@@ -95,6 +95,25 @@ SPECS: list[dict[str, Any]] = [
         },
     },
 ]
+
+# Only offered with GRAPH=on: a tool that never finds anything costs a round each time it is tried
+RELATED: dict[str, Any] = {
+    "name": "related",
+    "description": "Follow connections between people, customers, products, teams and rules across all documents. Returns "
+    "stated facts with their sources. Use when the answer needs a chain (who supplies the part that order needs?) or everything known about one name.",
+    "input_schema": {
+        "type": "object",
+        "properties": {
+            "name": {**_text, "description": "one name, as the documents write it"},
+            "steps": {"type": "integer", "description": "how far to follow, 1 by default, 3 at most"},
+        },
+        "required": ["name"],
+    },
+}
+
+
+def specs() -> list[dict[str, Any]]:
+    return [*SPECS, RELATED] if graph.enabled() else SPECS
 
 
 @dataclass(frozen=True)
@@ -202,9 +221,20 @@ class Notebook:
         out += [f"- {name}/ ({n} files)" for name, n in list(folders.items())[:200]]
         return "\n".join([*out, self._files(files[:100])]).strip()
 
+    def related(self, name: str, steps: int = 1) -> str:
+        found, facts = graph.around(self.viewer, name, steps)
+        if not found:
+            return f"No connections noted for “{name}”. Use search instead."
+        out = ["Found: " + "; ".join(f"{e['name']} ({e['kind'] or 'thing'}, {e['docs']} documents)" for e in found)]
+        out += [
+            f"- {mask.hide_text(r['fact'])} [{self.key(r['id'], r['title'], r['path'], r['url'], r['modified'])}]"
+            for r in facts
+        ]
+        return "\n".join([*out, "These are notes. Read the document before you state a rule or a number."])
+
     def call(self, name: str, args: dict[str, Any]) -> tuple[str, bool]:
         """→ text, and whether it is an error. Errors go back to the model, which can try another way."""
-        spec = next((t for t in SPECS if t["name"] == name), None)
+        spec = next((t for t in specs() if t["name"] == name), None)
         if not spec:
             return f"There is no tool {name}.", True
         schema = spec["input_schema"]

@@ -53,7 +53,8 @@ They help to find a file by what it is about. Without credentials the first line
 can be counted; a table that holds another table only arranges the page. Pages that draw their text with scripts are
 reported as unreadable.
 
-**Scans** have no text. They are reported as "needs OCR", never loaded as empty. The `add-file-type` skill adds OCR.
+**Scans** have no text. They are reported as "needs OCR", never loaded as empty. `VISION=on` reads them, and
+images, with a model: [multimodal](10-techniques.md#multimodal-rag).
 
 ## Links
 

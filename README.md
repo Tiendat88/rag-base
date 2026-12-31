@@ -8,10 +8,12 @@ RAG means: the assistant looks things up in *your* documents before it answers, 
 an afternoon. What takes months is the rest: rights, files that change, tables that must be counted, numbers nobody
 invented, knowing whether a change made it better. That rest is what you get here:
 
-- **Code that runs**: about 3,500 lines of Python on Postgres. No RAG framework, so you and your Claude can read all of it.
+- **Code that runs**: about 4,000 lines of Python on Postgres. No RAG framework, so you and your Claude can read all of it.
 - **The design**, with the reason for each decision and when to decide otherwise.
 - **The experience**: what goes wrong, how it looks and what helps.
-- **Eleven skills**, step-by-step recipes your Claude follows, from "I only have an idea" to a server for a team.
+- **The well-known techniques**, as switches: HyDE, multi-query, corrective RAG, graph RAG, multimodal. With what each repairs
+  and costs, so you choose by need and not by name.
+- **Twelve skills**, step-by-step recipes your Claude follows, from "I only have an idea" to a server for a team.
 
 ## Start with your Claude
 
@@ -66,7 +68,7 @@ There is no web page: ask in Claude, or put your own interface in front of the [
 ```mermaid
 flowchart LR
   F[Folder or Google Drive] --> P[Sections: headings, tabs, pages] --> M[Hide secrets] --> D[(Postgres)]
-  Q[Question + person] --> S[Vectors + rare words] --> R[Reranker] --> C[Claude with five tools] --> V[Check numbers and sources] --> A[Answer with links]
+  Q[Question + person] --> S[Vectors + rare words] --> R[Reranker] --> C[Claude with tools] --> V[Check numbers and sources] --> A[Answer with links]
   D --> S
 ```
 
@@ -92,16 +94,17 @@ flowchart LR
 | [API](docs/06-api.md) · [Deploy](docs/07-deploy.md) | interface and server |
 | [**Design your own**](docs/08-design-your-own.md) | from your questions to a plan |
 | [**What goes wrong**](docs/09-lessons.md) | symptoms, causes, remedies |
+| [**Techniques**](docs/10-techniques.md) | agentic, modular, HyDE, CRAG, graph, multimodal and others |
 
 For Claude: [CLAUDE.md](CLAUDE.md) and the [skills](.claude/skills). Other agents start at [AGENTS.md](AGENTS.md).
 
 ## State of things
 
-Version 0.1. Tested automatically on a real Postgres: loading, rights, masking, counting, the answer loop with a scripted
-model, API and MCP. Tried by hand: local search models, MCP from Claude Code, the container image. **Not yet tried
-against the live services:** `ragbase ask` with the Claude API, Voyage and Google Drive. If you are the first, please report
+Version 0.1. Tested automatically on a real Postgres: loading, rights, masking, counting, the answer loop and every
+optional technique with a scripted model, API and MCP. Tried by hand: local search models, MCP from Claude Code, the container image. **Not yet tried
+against the live services:** `ragbase ask` and the optional techniques with the Claude API, Voyage and Google Drive. If you are the first, please report
 how it went.
 
-Not included: OCR, single sign-on, OAuth for claude.ai connectors, more than one source at a time.
+Not included: single sign-on, OAuth for claude.ai connectors, more than one source at a time.
 
 [Contributing](CONTRIBUTING.md) · [Security](SECURITY.md) · Apache License 2.0. The company in the samples, Lotus Bikes, is invented.

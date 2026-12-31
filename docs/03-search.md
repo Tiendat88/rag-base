@@ -59,5 +59,4 @@ The numbers at the top of the file are starting points. Before you touch them:
 3. Change one thing, measure, and keep it only if it helps clearly.
 
 Worth trying, in this order: better file names and headings → a better embedding model → `RERANKED` 40 → 80 → passage
-size. Usually not worth it on a store like this: letting a model rewrite every question (the agent already searches again
-with other words when it needs to), a graph database, a different model for each kind of document.
+size → one of the [optional techniques](10-techniques.md) that fits the questions that fail.

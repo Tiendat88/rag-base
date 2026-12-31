@@ -35,8 +35,15 @@ class Settings(BaseSettings):
     anthropic_api_key: str = ""  # empty: the environment, or the sign-in of `ant auth login`
     answer_model: str = "claude-opus-5-6"
     answer_effort: Literal["low", "medium", "high", "xhigh", "max"] = "medium"
-    card_model: str = "claude-haiku-5-5"
+    small_model: str = "claude-haiku-5-5"  # summaries, and the optional steps below
     cards: Literal["auto", "off"] = "auto"
+
+    # Optional techniques, see docs/10-techniques.md. Each costs model calls; measure before you keep one
+    query_help: Literal["off", "hyde", "multi"] = "off"  # HyDE, or several wordings of the question
+    check_search: Literal["on", "off"] = "off"  # corrective RAG: judge what was found, search again if it is not enough
+    graph: Literal["on", "off"] = "off"  # graph RAG: note entities and relations while loading
+    vision: Literal["on", "off"] = "off"  # multimodal: read images and scanned pages while loading
+    vision_model: str = "claude-sonnet-5-6"
 
     auth_mode: Literal["local", "token"] = "local"
     local_user: str = "admin@example.com"
