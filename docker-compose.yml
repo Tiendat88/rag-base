@@ -1,0 +1,36 @@
+services:
+  db:
+    image: pgvector/pgvector:pg17
+    environment:
+      POSTGRES_USER: ragbase
+      POSTGRES_PASSWORD: ragbase
+      POSTGRES_DB: ragbase
+    ports: ["127.0.0.1:${DB_PORT:-5544}:5432"]
+    volumes: ["db:/var/lib/postgresql/data"]
+    shm_size: 512mb
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ragbase -d ragbase"]
+      interval: 2s
+      timeout: 3s
+      retries: 30
+
+  # `docker compose --profile app up --build` also runs the server and the loader in containers.
+  app: &app
+    profiles: ["app"]
+    build: .
+    env_file: [{ path: .env, required: false }]
+    environment:
+      DATABASE_URL: postgresql://ragbase:ragbase@db:5432/ragbase
+    command: ["ragbase", "serve", "--host", "0.0.0.0"]
+    ports: ["127.0.0.1:${APP_PORT:-8000}:8000"]
+    volumes: ["models:/models", "./samples:/app/samples:ro"]
+    depends_on: { db: { condition: service_healthy } }
+
+  worker:
+    <<: *app
+    command: ["ragbase", "watch"]
+    ports: []
+
+volumes:
+  db:
+  models:

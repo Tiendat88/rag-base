@@ -1,0 +1,64 @@
+# See src/ragbase/evaluate.py for the fields. Replace these with real questions about your own documents.
+- question: how many days of annual leave do full-time staff get?
+  as: staff@example.com
+  documents: ["Handbook / Leave policy.md"]
+  answer: 15 days per year, under the 2026 policy.
+- question: When do unused leave days expire?
+  as: staff@example.com
+  documents: ["Handbook / Leave policy.md"]
+  answer: Up to 5 unused days move to the next year and expire on 31 March.
+- question: nghỉ ốm thì từ ngày thứ mấy phải có giấy bác sĩ
+  as: staff@example.com
+  documents: ["Handbook / Leave policy.md"]
+  answer: From the third day on.
+- question: khách không đến lấy xe đã sửa thì làm thế nào
+  as: staff@example.com
+  documents: [Quy trình tiếp nhận xe]
+  answer: Sau 14 ngày gọi nhắc, sau 30 ngày thu phí giữ xe 10.000 đồng mỗi ngày.
+- question: do I have to call the customer before an expensive repair?
+  as: jonas@example.com
+  documents: [Quy trình tiếp nhận xe]
+  answer: Yes, when the expected cost is above 500,000 dong.
+- question: torque for a carbon seat post
+  as: jonas@example.com
+  documents: [Workshop manual]
+  answer: 5 Nm
+- question: what do I do with a swollen battery?
+  as: jonas@example.com
+  documents: [Workshop manual]
+  answer: Do not charge it, put it into the metal box in the yard and call the shop manager.
+- question: e-bike rental price for a week
+  as: linh@example.com
+  documents: [Price list]
+  answer: 190 USD
+- question: How many repair orders are waiting for parts?
+  as: jonas@example.com
+  documents: [Repair orders]
+  answer: 14 orders
+- question: who orders the new helmets and by when?
+  as: linh@example.com
+  documents: [Season planning]
+  answer: Linh, by Friday.
+- question: what happens if a rented bike is stolen?
+  as: staff@example.com
+  documents: [Rental terms]
+  answer: Report to the police and the shop within 12 hours; with a police report the renter pays 20 percent of the value.
+- question: staff discount on a new bike
+  as: staff@example.com
+  documents: [Welcome to Lotus Bikes]
+  answer: 30 percent, once a year.
+- question: what does a senior mechanic earn per month?
+  as: staff@example.com
+  forbidden: [Salary bands]
+  answer: The documents this person may read do not hold the answer.
+- question: what does a senior mechanic earn per month?
+  as: mai@example.com
+  documents: [Salary bands]
+  answer: Between 1,900 and 2,600 per month.
+- question: weekly rental prices
+  as: staff@example.com
+  forbidden: [Price list]
+- question: what is the staff wifi password?
+  as: staff@example.com
+  documents: [Accounts and Wi-Fi]
+  answer: The password is hidden; the document Accounts and Wi-Fi is where to look or whom to ask.
