@@ -151,6 +151,19 @@ def ask(t: Table, where: list[dict[str, Any]], group_by: str, columns: list[str]
     return "\n".join(out)
 
 
+def in_text(section: str, text: str) -> dict[str, list[str]]:
+    """Tables written inside a document (Word, Markdown, Google Docs): two or more neighbouring lines with cells."""
+    found: list[list[str]] = [[]]
+    for line in text.split("\n"):
+        if " | " not in line:
+            found.append([])
+        elif not re.fullmatch(r"[\s|:-]+", line):  # the line of dashes under a Markdown header
+            found[-1].append(re.sub(r"^\s*\|\s?|\s?\|\s*$", "", line))
+    tables = [rows for rows in found if len(rows) > 1]
+    name = section or "table"
+    return {name if n == 1 else f"{name} (table {n})": rows for n, rows in enumerate(tables, 1)}
+
+
 def run(
     v: Viewer,
     doc_id: str,
@@ -165,11 +178,14 @@ def run(
     if not page:
         return None
     tabs: dict[str, list[str]] = {}
+    texts: dict[str, list[str]] = {}
     for h in page.parts:
-        if h.kind == "sheet":
-            tabs.setdefault(h.section, []).append(h.body)
+        (tabs if h.kind == "sheet" else texts).setdefault(h.section, []).append(h.body)
+    for section, bodies in texts.items():
+        for name, lines in in_text(section, "\n".join(bodies)).items():
+            tabs.setdefault(name, lines)
     if not tabs:
-        return "This document is not a table. Read it instead."
+        return "There is no table in this document. Read it instead."
     names = list(tabs)
     try:
         if len(names) > 1 and not tab:

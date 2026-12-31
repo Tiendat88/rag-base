@@ -226,10 +226,202 @@ def _text(data: bytes) -> list[Section]:
     return headings(data.decode("utf-8-sig", "replace").replace("\r\n", "\n"))
 
 
+# ---------------------------------------------------------------- saved web pages
+
+# Code and styling, never text a reader sees. Menus and footers stay: what is left out can never be found.
+UNSEEN = {"script", "style", "noscript", "template", "svg", "iframe"}
+BLOCKS = {
+    "address", "article", "aside", "blockquote", "br", "dd", "details", "div", "dl", "dt", "figcaption", "figure",
+    "footer", "form", "header", "hr", "li", "main", "nav", "ol", "p", "pre", "section", "summary", "table",
+    "td", "th", "tr", "ul",
+}  # fmt: skip
+CHARSET = re.compile(rb"""<meta[^>]+charset\s*=\s*["']?\s*([\w.:-]+)""", re.I)
+
+
+@dataclass
+class _Grid:
+    """One <table> while it is being read."""
+
+    rows: list[list[str]]
+    spans: dict[int, tuple[int, str]]  # column → rows still covered by a rowspan, and the value
+    caption: str = ""
+    cell: list[str] | None = None
+    size: tuple[int, int] = (1, 1)  # colspan, rowspan of the open cell
+    layout: bool = False  # holds another table: it arranges the page and is not data
+
+    def fill(self) -> None:
+        while (n := len(self.rows[-1])) in self.spans:
+            left, value = self.spans.pop(n)
+            self.rows[-1].append(value)
+            if left > 1:
+                self.spans[n] = (left - 1, value)
+
+    def end_row(self) -> None:
+        self.close_cell()
+        if self.rows:
+            self.fill()  # a rowspan may cover the last column
+
+    def close_cell(self) -> None:
+        if self.cell is None:
+            return
+        value = " ".join("".join(self.cell).split())
+        across, down = self.size
+        for i in range(across):
+            self.fill()
+            if down > 1:  # repeated in every row it covers, so that counting by it stays right
+                self.spans[len(self.rows[-1])] = (down - 1, value if i == 0 else "")
+            self.rows[-1].append(value if i == 0 else "")
+        self.cell = None
+
+
+def _decode(data: bytes) -> str:
+    if data.startswith((b"\xff\xfe", b"\xfe\xff")):
+        return data.decode("utf-16", "replace")
+    m = CHARSET.search(data[:4096])
+    try:
+        return data.decode(m[1].decode() if m else "utf-8-sig", "replace").lstrip("\ufeff")
+    except LookupError:
+        return data.decode("utf-8-sig", "replace")
+
+
+def _html(data: bytes) -> list[Section]:
+    """Headings become heading paths, data tables become tabs that `query_table` can count."""
+    from html.parser import HTMLParser
+
+    lines: list[str] = []
+    buf: list[str] = []
+    path: list[tuple[int, str]] = []
+    open_tables: list[_Grid] = []
+    tables: list[Section] = []
+    level = unseen = 0
+    caption = False
+
+    def flush() -> None:
+        text = " ".join("".join(buf).split())
+        buf.clear()
+        if not text:
+            return
+        if level:
+            path[:] = [h for h in path if h[0] < level] + [(level, text[:160])]
+            lines.extend(["", "#" * level + " " + text])
+        else:  # a line of the page that starts with # or ``` is not Markdown
+            lines.append(" " + text if text.startswith(("#", "```")) else text)
+
+    def add(text: str) -> None:
+        if not open_tables:
+            buf.append(text)
+        elif caption:
+            open_tables[-1].caption += text
+        elif open_tables[-1].cell is not None:
+            open_tables[-1].cell.append(text)
+        else:
+            buf.append(text)
+
+    def end_table() -> None:
+        t = open_tables.pop()
+        t.end_row()
+        rows = [r for r in t.rows if any(r)]
+        name = " ".join(t.caption.split())
+        title = " › ".join([h[1] for h in path] + ([name] if name else [])) or "table"
+        if not t.layout and len(rows) > 1 and max(len(r) for r in rows) > 1:
+            taken = {s.title for s in tables}
+            unique, n = title, 2
+            while unique in taken:  # two tables under one heading must not be counted as one
+                unique, n = f"{title} (table {n})", n + 1
+            if s := grid(unique, [list(r) for r in rows]):
+                tables.append(s)
+                lines.append(f"[table: {unique}]")
+        else:  # one row or one column: ordinary text
+            for text in [name, *(" | ".join(x for x in r if x) for r in rows)]:
+                add(f"{text}\n")
+                flush()
+
+    class Reader(HTMLParser):
+        def handle_starttag(self, tag: str, attrs: list[tuple[str, str | None]]) -> None:
+            nonlocal level, unseen, caption
+            a = {k: v or "" for k, v in attrs}
+            if tag in UNSEEN:
+                unseen += 1
+            elif unseen:
+                return
+            elif tag == "table":
+                if open_tables:
+                    open_tables[-1].layout = True
+                else:
+                    flush()
+                open_tables.append(_Grid([], {}))
+            elif re.fullmatch(r"h[1-6]", tag) and not open_tables:
+                flush()
+                level = int(tag[1])
+            elif tag == "img":
+                add(f" {a.get('alt', '')} ")
+            elif open_tables:
+                t = open_tables[-1]
+                if tag == "caption":
+                    caption = True
+                elif tag == "tr":
+                    t.end_row()
+                    t.rows.append([])
+                elif tag in ("td", "th"):
+                    t.close_cell()
+                    if not t.rows:
+                        t.rows.append([])
+                    across, down = (a.get(k, "") for k in ("colspan", "rowspan"))
+                    t.size = (
+                        min(int(across), 100) if across.isdigit() and int(across) else 1,
+                        min(int(down), ROW_MAX) if down.isdigit() and int(down) else 1,
+                    )
+                    t.cell = []
+                elif tag in BLOCKS:
+                    add(" ")
+            elif tag in BLOCKS or tag == "title":
+                flush()
+                if tag == "li":
+                    buf.append("- ")
+
+        def handle_endtag(self, tag: str) -> None:
+            nonlocal level, unseen, caption
+            if tag in UNSEEN:
+                unseen = max(0, unseen - 1)
+            elif unseen:
+                return
+            elif tag == "table" and open_tables:
+                end_table()
+            elif open_tables:
+                if tag == "caption":
+                    caption = False
+                elif tag in ("td", "th"):
+                    open_tables[-1].close_cell()
+                elif tag == "tr":
+                    open_tables[-1].end_row()
+            elif re.fullmatch(r"h[1-6]", tag):
+                flush()
+                level = 0
+            elif tag in BLOCKS or tag == "title":
+                flush()
+
+        def handle_data(self, text: str) -> None:
+            if not unseen:
+                add(text)
+
+    reader = Reader()
+    reader.feed(_decode(data))
+    reader.close()
+    while open_tables:  # a page cut off in the middle of a table
+        end_table()
+    flush()
+    out = headings("\n".join(lines)) + tables
+    if not out:
+        raise Unreadable("web page without text, probably built by scripts: save it as PDF instead")
+    return out
+
+
 # Add a file type here: suffix → function from bytes to sections. See .claude/skills/add-file-type.
 PARSERS: dict[str, Callable[[bytes], list[Section]]] = {
     ".md": _text,
     ".txt": _text,
+    ".html": _html,
+    ".htm": _html,
     ".csv": _csv,
     ".tsv": _csv,
     ".xlsx": _xlsx,

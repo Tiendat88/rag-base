@@ -1,7 +1,7 @@
 # ragbase: guide for Claude
 
 A RAG system meant to be taken over and changed: documents from a folder or Google Drive → Postgres → search with
-permissions → answers with checked sources. About 3,000 lines of Python, no framework in between and no web page: people
+permissions → answers with checked sources. About 3,500 lines of Python, no framework in between and no web page: people
 ask from Claude through MCP, or from their own interface through the API.
 
 The person you work for may not be a programmer. Do the work yourself, run the checks yourself, and explain results in
@@ -35,6 +35,7 @@ uv run ragbase doctor            # check every part
 uv run ragbase sync              # load what is new, remove what is gone
 uv run ragbase search "words" --as staff@example.com
 uv run ragbase ask "question"    # needs Claude credentials
+uv run ragbase tool query_table '{"source": "DOCUMENT_ID"}'   # any tool by hand, as the assistant sees it
 uv run ragbase eval samples/questions.yaml
 make test                        # seconds; needs the database, no key, no download
 make lint

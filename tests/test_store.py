@@ -50,6 +50,21 @@ def test_permission_change_needs_no_reload(store, staff):
     assert not any("Workshop" in d["path"] for d in search.documents(staff))
 
 
+def test_tables_inside_documents_are_counted(store, admin):
+    """In Markdown as in Word: the text stays where it is, and the table in it can be counted."""
+    salaries = doc(admin, "Salary bands")
+    assert "Several tabs" in table.run(admin, salaries)
+    assert "Senior mechanic: 1" in table.run(admin, salaries, tab="Salary bands 2026", group_by="Level")
+    (store / "IT" / "Devices.html").write_text(
+        "<h1>Devices</h1><table><tr><th>Device</th><th>Status</th></tr><tr><td>Till</td><td>working</td></tr>"
+        "<tr><td>Printer</td><td>needs repair</td></tr></table>"
+    )
+    sync.run()
+    where = [{"column": "Status", "op": "is", "value": "needs repair"}]
+    assert "2 rows under the header" in (said := table.run(admin, doc(admin, "Devices"), where=where))
+    assert "1 rows match" in said
+
+
 # ---------------------------------------------------------------- loading
 
 

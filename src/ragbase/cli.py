@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import argparse
+import json
 import logging
 import sys
 from pathlib import Path
@@ -57,6 +58,16 @@ def cmd_search(a: argparse.Namespace) -> int:
     if not hits:
         print(f"Nothing found for {who.email} (groups: {', '.join(who.groups) or 'none: not in the members file'}).")
     return 0
+
+
+def cmd_tool(a: argparse.Namespace) -> int:
+    """What the assistant sees. For trying a tool without an assistant."""
+    from ragbase import access, mcp_server
+
+    book = mcp_server.Direct(access.viewer(a.user or settings().local_user))
+    text, bad = book.call(a.name, json.loads(a.args))
+    print(text)
+    return int(bad)
 
 
 def cmd_ask(a: argparse.Namespace) -> int:
@@ -254,6 +265,12 @@ def main() -> None:
         q.add_argument("query", nargs="+")
         q.add_argument("--as", dest="user", help="email whose permissions to use")
         q.add_argument("--limit", type=int, default=5)
+    q = add("tool", cmd_tool, "call one of the assistant's tools by hand")
+    q.add_argument("name", help="search, read_document, query_table, find_files or browse")
+    q.add_argument(
+        "args", nargs="?", default="{}", help='JSON, for example {"query": "leave"}; `source` is a document_id'
+    )
+    q.add_argument("--as", dest="user", help="email whose permissions to use")
     q = add("serve", cmd_serve, "API and MCP over HTTP, for a team or your own interface")
     q.add_argument("--host", default="127.0.0.1")
     q.add_argument("--port", type=int, default=8000)

@@ -8,7 +8,7 @@ RAG means: the assistant looks things up in *your* documents before it answers, 
 an afternoon. What takes months is the rest: rights, files that change, tables that must be counted, numbers nobody
 invented, knowing whether a change made it better. That rest is what you get here:
 
-- **Code that runs**: about 3,000 lines of Python on Postgres. No RAG framework, so you and your Claude can read all of it.
+- **Code that runs**: about 3,500 lines of Python on Postgres. No RAG framework, so you and your Claude can read all of it.
 - **The design**, with the reason for each decision and when to decide otherwise.
 - **The experience**: what goes wrong, how it looks and what helps.
 - **Eleven skills**, step-by-step recipes your Claude follows, from "I only have an idea" to a server for a team.
@@ -72,7 +72,7 @@ flowchart LR
 
 | | |
 | --- | --- |
-| **Loads** | Markdown, text, Word, Excel, CSV, PowerPoint, PDF with text, transcripts, Google Docs, Sheets and Slides. Follows changes by itself, and stops when a change looks like an accident. |
+| **Loads** | Markdown, text, saved web pages, Word, Excel, CSV, PowerPoint, PDF with text, transcripts, Google Docs, Sheets and Slides. Follows changes by itself, and stops when a change looks like an accident. |
 | **Searches** | By meaning and by rare words, without regard to accents, then sorted by a reranker. Many languages. |
 | **Respects rights** | Folder → groups → people. In the database query, not in the prompt. No rule means closed. |
 | **Counts** | "How many" goes through every row of a table, in code. |

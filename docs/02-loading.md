@@ -30,6 +30,7 @@ A file is loaded again only when its `version` changed, and then only passages w
 | --- | --- | --- |
 | .md, .txt, .docx, Google Docs | heading, with the headings above it | Leave policy › Sick leave |
 | .xlsx, .csv, .tsv, Google Sheets | tab | tab Prices |
+| .html, .htm (saved web pages) | heading; each table is a tab of its own | Guide › Parts |
 | .pdf | page | page 4 |
 | .pptx, Google Slides | slide, with speaker notes | slide 7 |
 | .vtt, .srt | five minutes of talk | minute 15 |
@@ -40,11 +41,17 @@ A file is loaded again only when its `version` changed, and then only passages w
 means nothing without them. Of a very long tab, the first 80 passages are searched and the rest is only stored: a
 thousand rows of an export look alike, crowd out everything else in search, and are used by counting anyway.
 
+Tables **inside** Word files, Google Docs and Markdown stay in their text and can be counted there.
+
 **What a vector is made from:** folder, file name, heading, column names, then the text. "The price is 190" finds nothing;
 "Sales / Price list 2026 › E-bikes: the price is 190" does.
 
 **Summaries.** With Claude credentials and `CARDS=auto`, each document gets one or two sentences on what it is for.
 They help to find a file by what it is about. Without credentials the first lines are used.
+
+**Web pages.** Scripts and styles are left out; menus and footers stay. A table with at least two rows and two columns
+can be counted; a table that holds another table only arranges the page. Pages that draw their text with scripts are
+reported as unreadable.
 
 **Scans** have no text. They are reported as "needs OCR", never loaded as empty. The `add-file-type` skill adds OCR.
 

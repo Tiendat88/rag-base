@@ -20,6 +20,9 @@ uv run ragbase eval config/questions.yaml             # search only: free with l
 uv run ragbase eval config/questions.yaml --answers   # also writes and grades answers: costs model calls
 ```
 
+With only the sample documents, use `samples/questions.yaml`. With local models a question takes 3 to 15 seconds, depending
+on the processor and what else is running: start long files in the background.
+
 ## The question file
 
 - Real questions in people's own words: from `ragbase questions`, from chats, from the inbox. Questions written while

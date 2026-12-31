@@ -37,6 +37,38 @@ def test_long_table_keeps_every_row_but_searches_the_first_part():
     assert sum(not p.tail for p in ps) == parse.SEARCHED
 
 
+def test_tables_in_text():
+    text = "intro\n| Part | Bin |\n| --- | --- |\n| Chain | A |\n| Cable |  |\n\nmore\n\nx | y\n1 | 2"
+    found = table.in_text("Stock", text)
+    assert list(found) == ["Stock", "Stock (table 2)"]
+    t = table.build("Stock", found["Stock"])
+    assert t.columns == ["Part", "Bin"] and t.rows == [["Chain", "A"], ["Cable", ""]]
+
+
+def test_web_page_keeps_headings_and_tables():
+    page = b"""<html><head><title>Stock</title><style>p{color:red}</style><script>var hidden = 1;</script></head>
+    <body><h1>Guide</h1><p>Opening words.</p><h2>Parts</h2><p># not a heading</p>
+    <table><caption>Shelf</caption><tr><th>Part</th><th>Bin</th></tr>
+    <tr><td>Chain</td><td rowspan="2">A</td></tr><tr><td>Cable<br>inner</td></tr></table>
+    <table><tr><td>only a box</td></tr></table></body></html>"""
+    text, shelf = parse.parse("a.html", page)
+    assert text.title == "Guide" and "## Parts" in text.text and "Opening words." in text.text
+    assert "only a box" in text.text and "hidden" not in text.text and "color" not in text.text
+    assert (shelf.kind, shelf.title, shelf.header) == ("sheet", "Guide › Parts › Shelf", "Part | Bin")
+    assert shelf.text.split("\n") == ["Part | Bin", "Chain | A", "Cable inner | A"]
+
+
+def test_web_page_layout_tables_and_other_encodings():
+    page = (
+        '<meta charset="windows-1252"><h1>Café</h1><table><tr><td><table><tr><th>a</th><th>b</th></tr>'
+        "<tr><td>1</td><td>2</td></tr></table></td><td>side menu</td></tr></table>"
+    ).encode("windows-1252")
+    text, data = parse.parse("a.htm", page)
+    assert "Café" in text.text and "side menu" in text.text and data.text == "a | b\n1 | 2"
+    with pytest.raises(parse.Unreadable, match="scripts"):
+        parse.parse("a.html", b"<script>draw()</script>")
+
+
 def test_pipes_inside_a_cell_do_not_move_columns():
     s = parse.parse("a.csv", b"name,note\nA,x | y\n")[0]
     assert s.text.split("\n")[1].count(" | ") == 1

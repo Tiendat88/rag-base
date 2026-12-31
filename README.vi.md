@@ -8,7 +8,7 @@ RAG nghĩa là: trợ lý tra trong tài liệu *của bạn* trước khi trả
 chiều. Phần còn lại mới mất hàng tháng: ai được xem gì, file thay đổi liên tục, bảng phải đếm cho đúng, con số không được
 bịa, sửa xong biết có tốt lên thật không. Repo này đưa sẵn cho bạn phần còn lại đó:
 
-- **Code chạy được:** khoảng 3.000 dòng Python trên Postgres. Không dùng framework RAG, nên bạn và Claude đọc được hết.
+- **Code chạy được:** khoảng 3.500 dòng Python trên Postgres. Không dùng framework RAG, nên bạn và Claude đọc được hết.
 - **Bản thiết kế:** lý do của từng quyết định, và khi nào nên chọn khác đi.
 - **Kinh nghiệm:** hay hỏng ở đâu, trông như thế nào, sửa ra sao.
 - **11 skill:** công thức từng bước để Claude làm theo, từ «mới có ý tưởng» tới chạy trên máy chủ cho cả nhóm.
@@ -64,7 +64,7 @@ Repo không có trang web: hỏi ngay trong Claude, hoặc gắn giao diện c�
 
 | | |
 | --- | --- |
-| **Nạp** | Markdown, văn bản, Word, Excel, CSV, PowerPoint, PDF có chữ, lời thoại họp, Google Docs, Sheets, Slides. Tự cập nhật theo thư mục, và tự dừng khi thay đổi trông giống sự cố. |
+| **Nạp** | Markdown, văn bản, trang web đã lưu, Word, Excel, CSV, PowerPoint, PDF có chữ, lời thoại họp, Google Docs, Sheets, Slides. Tự cập nhật theo thư mục, và tự dừng khi thay đổi trông giống sự cố. |
 | **Tìm** | Theo nghĩa và theo từ hiếm, gõ không dấu vẫn ra, rồi xếp hạng lại. Hiểu tiếng Việt và nhiều ngôn ngữ khác. |
 | **Phân quyền** | Thư mục → nhóm → người, chặn ngay trong câu truy vấn chứ không dặn trong prompt. Chưa khai quyền thì đóng. |
 | **Đếm** | Câu «bao nhiêu» được code đếm qua mọi dòng của bảng. |

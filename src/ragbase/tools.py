@@ -46,7 +46,7 @@ SPECS: list[dict[str, Any]] = [
     },
     {
         "name": "query_table",
-        "description": "Count, filter, group and add up over EVERY row of a table (xlsx, csv). Use for how many, list all, totals, per person or per month. "
+        "description": "Count, filter, group and add up over EVERY row of a table (spreadsheets, and tables inside documents). Use for how many, list all, totals, per person or per month. "
         "Call with only the source first to see tabs and column names. If a filter matches nothing, the result lists the values that do occur.",
         "input_schema": {
             "type": "object",

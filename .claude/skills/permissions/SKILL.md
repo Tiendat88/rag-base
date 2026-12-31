@@ -30,7 +30,12 @@ staff@example.com,staff
 - No matching row: admins only. An empty `path` is the rule for everything else; leave it out unless they ask for it.
 - The longest path **replaces** the shorter one; it does not add to it. `Sales/Contracts,management` closes that folder
   to the group `sales`.
+- **A row for a single file ends when the file is renamed**, and next year's file has no row of its own: both then follow the
+  folder. If something must stay closed, give it a folder and close that.
 - Someone who is in no row of `members.csv` sees nothing, not even `all`.
+
+While `.env` still points to `samples/`, copy both files to `config/` first and change `PERMISSIONS_FILE` and
+`MEMBERS_FILE`. The tests use the files in `samples/`, so editing those breaks tests.
 
 ## Fill it in with the person
 
