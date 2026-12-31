@@ -37,7 +37,7 @@ uv run ragbase search "senior mechanic salary" --as mai@example.com
 
 Two ways. Ask which one they want:
 
-- **In Claude Code or Claude Desktop, no API key:** the `use-in-claude` skill. The quickest.
+- **In the assistant they already use (Claude Code, Codex, Antigravity, OpenCode…), no API key:** the `connect` skill. The quickest.
 - **With `ragbase ask` or the API, for a program or an interface of their own:** needs Claude credentials: `ant auth login`,
   or `ANTHROPIC_API_KEY` in `.env`. The person enters the key into the file; do not ask for it in the chat. Then
   `uv run ragbase ask "how many days of leave do I get"`. For an interface: docs/06-api.md.

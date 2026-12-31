@@ -1,0 +1,9 @@
+{
+  "servers": {
+    "ragbase": {
+      "type": "stdio",
+      "command": "uv",
+      "args": ["run", "--quiet", "ragbase", "mcp"]
+    }
+  }
+}

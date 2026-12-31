@@ -17,7 +17,7 @@ so that "yes" is enough. Look yourself at what you can: files in the folder, typ
 1. What will people ask? Three to ten examples. If they have none, propose some and let them correct you.
 2. Where are the documents, and may I look at a few?
 3. Who will use it, and may everyone see everything?
-4. Where do they want to ask: in Claude, or in something of their own?
+4. Where do they want to ask: in an assistant they already have (Claude, Codex, Antigravity…), or in something of their own?
 5. How bad is a wrong answer?
 6. Is there a budget, and may text go to outside services?
 
@@ -47,4 +47,4 @@ Show it, ask for changes, then start with step one: the `setup` skill, with 50 o
 ## 5. While building
 
 After every step let the person ask a question of their own. Write down decisions that change in `DESIGN.md`: the next
-session, with you or another Claude, starts from it.
+session, with you or another agent, starts from it.

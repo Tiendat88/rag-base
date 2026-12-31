@@ -1,6 +1,6 @@
 # Contributing
 
-Ideas, bug reports and pull requests are welcome, also when you wrote them with Claude or another assistant.
+Ideas, bug reports and pull requests are welcome, also when you wrote them with a coding agent.
 
 1. For anything larger than a fix, open an issue first and say what you want to do and for whom.
 2. `make setup`, make the change, add a test that fails without it.

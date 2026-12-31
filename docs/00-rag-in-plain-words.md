@@ -25,7 +25,7 @@ flowchart LR
 | **Reranker** | A slower model that reads question and passage together and says how well they fit. It puts the best 40 into the right order. |
 | **Context** | Everything the model sees when it answers. More is not better: it costs money, time and attention. |
 | **Agent** | A model that may use tools and decides itself what to look up next. |
-| **MCP** | A standard plug between assistants such as Claude and tools such as this one. |
+| **MCP** | A standard plug between assistants such as Claude or Codex and tools such as this one. |
 | **Hallucination** | A fluent sentence with nothing behind it. Usually the search failed first and the model filled the gap. |
 | **Eval** | A list of questions with known answers, asked again after every change. |
 

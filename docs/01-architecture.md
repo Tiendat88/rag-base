@@ -16,7 +16,7 @@ flowchart TB
     T --> AG[agent + verify]
     T --> MC[MCP]
   end
-  MC --> CC[Claude Code, Claude Desktop]
+  MC --> CC[Claude Code, Codex, Antigravity, OpenCode…]
   AG --> API[JSON API: your own interface]
 ```
 
@@ -38,13 +38,13 @@ Joining the passages of a document gives its text back. So reading, counting and
 | Decision | Why | Choose something else when |
 | --- | --- | --- |
 | Postgres for everything | Text, vectors, permissions and logs in one transaction and one backup. A permission change is one small update. | You have tens of millions of passages, or a search team that already runs another engine. |
-| No RAG framework | The hard parts are parsing, permissions and measuring, and frameworks do not do those for you. Code you can read is code Claude can change safely. | You need dozens of connectors at once: use a framework for loading only. |
+| No RAG framework | The hard parts are parsing, permissions and measuring, and frameworks do not do those for you. Code you can read is code an agent can change safely. | You need dozens of connectors at once: use a framework for loading only. |
 | Permissions on the document row, checked in SQL | One place to change, one place to test. | Rights differ inside a document: split it, or store groups on the passage. |
 | Cut at headings, pages, tabs | A passage is about one thing and a citation leads somewhere. | Text without any structure: `pieces()` already cuts at sentences. |
 | No overlap | No doubles in results, tables count correctly. The assistant reads on in the document when it needs more. | You do not let the model open documents: then add neighbours to each hit. |
 | Hybrid search plus reranker | Each part covers a weakness of the others, see [search](03-search.md). | The waiting time matters more than the last bit of quality: turn the reranker off. |
 | An agent with tools instead of one search and one answer | Many questions need a second look: another word, the rest of the section, a count. | Very high volume of simple questions: keep `prefetch` and set `ROUNDS` to 0. |
-| MCP and an API instead of a web page | People already have Claude open. Interfaces are a matter of taste and easy to build on an API. | |
+| MCP and an API instead of a web page | People already have an assistant open. Interfaces are a matter of taste and easy to build on an API. | |
 | No approval step before loading | Where people have to approve files, the store is always out of date. What is in the folder is in the store. | Publishing to customers: use a separate folder that only a few people can write to. |
 | CSV files for rights | Everybody can read and check them. | You have a directory (Google, Microsoft): replace `access.load_members`. |
 

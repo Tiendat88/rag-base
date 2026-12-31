@@ -56,7 +56,7 @@ messages go to the model. The API keeps no conversations: the client sends the h
 An answer reads about 10,000 to 40,000 tokens. With `claude-opus-5-6` at $4 per million input and $20 per million output
 tokens (December 2026), that is roughly 5 to 20 cents, less with caching. `ragbase ask` prints the tokens of each answer,
 and `questions` stores them. Ways to spend less: `ANSWER_EFFORT=low`, `claude-sonnet-5-6`, or MCP, where each person's own
-Claude plan does the thinking.
+assistant does the thinking, under the plan they already have.
 
 ## Measuring
 

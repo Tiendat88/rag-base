@@ -1,6 +1,6 @@
 # Design your own RAG system
 
-This page is a questionnaire with consequences. Answer it before you write code, or let Claude do it with you:
+This page is a questionnaire with consequences. Answer it before you write code, or let your agent do it with you:
 *"Use the design skill."* The result is a one-page `DESIGN.md`.
 
 ## 1. Ten real questions
@@ -31,7 +31,7 @@ these. If nobody can name ten, it is too early to build.
 
 - **Does everyone see everything?** Then one row in the permission table is enough. If not, draw the groups first, with few
   of them: five good groups beat fifty exact ones.
-- **Where do they ask?** In Claude: MCP, no interface to build. In your product or chat tool: the API.
+- **Where do they ask?** In Claude, Codex, Antigravity or another assistant: MCP, no interface to build. In your product or chat tool: the API.
 - **What happens when an answer is wrong?** An annoyed colleague, or a wrong dose? The higher the damage, the more: always
   show the source text, let a person decide, and refuse more readily.
 
@@ -39,14 +39,14 @@ these. If nobody can name ten, it is too early to build.
 
 | Case | Start with | Change |
 | --- | --- | --- |
-| **Own notes and papers** | defaults, MCP in Claude, one admin | nothing |
+| **Own notes and papers** | defaults, MCP in your assistant, one admin | nothing |
 | **Company handbook, 10 to 200 people** | Google Drive, Voyage, MCP or API, tokens | groups, questions from the first week |
 | **Customer support, visible to customers** | a folder with only published texts, API, every customer in one group | stricter prompt: no general knowledge, hand over to a person; limits per visitor (not included) |
 | **Contracts, legal** | folder rights per client, higher effort | sections by clause in `parse.py`; quotes word by word |
 | **Many tables** | `query_table` | tidy tables; for live data a tool on the database |
 | **Meetings, courses** | `.vtt` files as source | speaker names; link to the minute in the recording |
 | **Technical manuals, scans** | `VISION=on` | part numbers in questions; the original page shown to the model for drawings |
-| **Source code** | probably not this | Claude Code searches code directly |
+| **Source code** | probably not this | coding agents search code directly |
 
 ## 5. The order of work
 

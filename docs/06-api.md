@@ -1,6 +1,6 @@
 # API: build your own interface
 
-There is no web page in this repository. People ask from Claude ([use-in-claude](../.claude/skills/use-in-claude/SKILL.md)),
+There is no web page in this repository. People ask from their own assistant ([connect](../.agents/skills/connect/SKILL.md)),
 or you put a chat window, a Slack bot or a phone app in front of this API. `ragbase serve` starts it on port 8000;
 `/docs` describes every field.
 

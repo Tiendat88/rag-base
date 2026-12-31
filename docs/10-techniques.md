@@ -19,7 +19,7 @@ others. So first find out what is weak ([what goes wrong](09-lessons.md)), then 
 | [Others](#others) | | not included, with the reason |
 
 The optional ones are off, because each costs money and time per question or per document, and none helps everywhere. They
-need Claude credentials. With MCP and no credentials, only what is always on applies: there your own Claude does the
+need Claude credentials. With MCP and no credentials, only what is always on applies: there your own assistant does the
 searching again and the checking.
 
 **Their state:** each is tested with a scripted model, together with permissions and failure. The prompts for HyDE, several

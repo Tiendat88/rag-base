@@ -284,7 +284,7 @@ def main() -> None:
     q = add("serve", cmd_serve, "API and MCP over HTTP, for a team or your own interface")
     q.add_argument("--host", default="127.0.0.1")
     q.add_argument("--port", type=int, default=8000)
-    add("mcp", cmd_mcp, "MCP over stdio, for Claude Code and Claude Desktop")
+    add("mcp", cmd_mcp, "MCP over stdio, for Claude Code, Codex, Antigravity, OpenCode and others")
     q = add("token", cmd_token, "create or revoke a person's token")
     q.add_argument("action", choices=["create", "revoke"])
     q.add_argument("email")

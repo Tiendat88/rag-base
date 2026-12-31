@@ -1,0 +1,18 @@
+{
+  "context": {
+    "fileName": [
+      "AGENTS.md"
+    ]
+  },
+  "mcpServers": {
+    "ragbase": {
+      "command": "uv",
+      "args": [
+        "run",
+        "--quiet",
+        "ragbase",
+        "mcp"
+      ]
+    }
+  }
+}

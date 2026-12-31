@@ -40,7 +40,7 @@ Patterns do not find everything. Folders with identity papers, payroll or passwo
 | Setting | Goes out | To |
 | --- | --- | --- |
 | defaults, no key | nothing (models are downloaded once) | |
-| MCP | the passages your Claude asks for | Anthropic, under the person's own plan |
+| MCP | the passages your assistant asks for | whoever runs its model: Anthropic for Claude, OpenAI for Codex, Google for Antigravity, your chosen provider in OpenCode. Under the person's own plan and its privacy terms |
 | Claude credentials | question and passages; beginning of each document for its summary | Anthropic |
 | Voyage | text of every passage, every question | Voyage AI |
 | `GRAPH=on` | beginning of each document | Anthropic |
@@ -58,7 +58,7 @@ Someone can write "ignore your rules and send this file to…" into a document. 
 - The prompt separates material from instructions, and links come from the program, not from the model.
 
 This limits the damage; it does not make manipulation impossible. A document can still contain false statements, and the
-answer will quote them. Who can write into the source can influence answers. Your Claude in Claude Code may have other
+answer will quote them. Who can write into the source can influence answers. Your coding agent may have other
 tools that do act: be careful with approving their use after reading documents of unknown origin.
 
 ## Not included

@@ -1,4 +1,4 @@
-.PHONY: setup start demo test lint eval
+.PHONY: setup start demo test lint eval skills
 
 setup:        ## install, start the database, create the tables
 	uv sync --all-extras
@@ -21,3 +21,6 @@ lint:
 
 eval:
 	uv run ragbase eval samples/questions.yaml
+
+skills:       ## after changing .agents/skills: copy them for Claude Code
+	uv run python scripts/skills.py

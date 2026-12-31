@@ -1,6 +1,6 @@
-"""The store as tools inside Claude Code, Claude Desktop or any MCP client.
+"""The store as tools inside Claude Code, Codex, Antigravity, OpenCode or any MCP client.
 
-The person's own Claude does the thinking, so this needs no API key. stdio: runs on your machine as LOCAL_USER.
+The person's own assistant does the thinking, so this needs no API key. stdio: runs on your machine as LOCAL_USER.
 HTTP: served by `ragbase serve` at /mcp, each person with their own token.
 """
 
